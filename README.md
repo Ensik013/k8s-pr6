@@ -29,3 +29,11 @@ minikube service nginx-web
 Або все одразу: `powershell -ExecutionPolicy Bypass -File .\run.ps1`
 
 Зупинити кластер: `minikube stop`.
+
+## Результат
+- Deployment `nginx-web` — 1/1 Ready, под `Running`.
+- Service `nginx-web` — NodePort `80:30080/TCP`.
+- `minikube service nginx-web` відкрив сторінку **Welcome to nginx!**
+
+![kubectl](screenshots/01_kubectl_pods_services.png)
+![nginx](screenshots/02_nginx_browser.png)

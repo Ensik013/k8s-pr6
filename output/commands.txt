@@ -1,0 +1,81 @@
+> minikube version
+minikube version: v1.39.0
+commit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10
+
+> kubectl version --client
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+
+> minikube start --driver=docker
+* minikube v1.39.0 на Microsoft Windows 10 Pro 22H2
+* Используется драйвер docker на основе конфига пользователя
+* Using Docker Desktop driver with root privileges
+* Starting "minikube" primary control-plane node in "minikube" cluster
+* Pulling base image v0.0.51 ...
+* Скачивается Kubernetes v1.37.0 ...
+* Подготавливается Kubernetes v1.37.0 на containerd 2.3.4 ...
+* Configuring CNI (Container Networking Interface) ...
+* Компоненты Kubernetes проверяются ...
+  - Используется образ gcr.io/k8s-minikube/storage-provisioner:v5
+* Включенные дополнения: storage-provisioner, default-storageclass
+* Готово! kubectl настроен для использования кластера "minikube" и "default" пространства имён по умолчанию
+
+> kubectl get nodes
+NAME       STATUS     ROLES           AGE   VERSION
+minikube   NotReady   control-plane   4s    v1.37.0
+
+> kubectl apply -f k8s/deployment.yaml
+deployment.apps/nginx-web created
+
+> kubectl apply -f k8s/service.yaml
+service/nginx-web created
+
+> kubectl rollout status deployment/nginx-web --timeout=180s
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "nginx-web" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "nginx-web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nginx-web" successfully rolled out
+
+> kubectl get deployments
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-web   1/1     1            1           35s
+
+> kubectl get pods -o wide
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+nginx-web-6d4b8bd69b-mzg4j   1/1     Running   0          30s   10.244.0.3   minikube   <none>           <none>
+
+> kubectl get services
+NAME         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+kubernetes   ClusterIP   10.96.0.1        <none>        443/TCP        38s
+nginx-web    NodePort    10.101.142.145   <none>        80:30080/TCP   35s
+
+> kubectl describe service nginx-web
+Name:                     nginx-web
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=nginx-web
+Type:                     NodePort
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.101.142.145
+IPs:                      10.101.142.145
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30080/TCP
+Endpoints:                10.244.0.3:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+
+> minikube service nginx-web
+|-----------|-----------|-------------|---------------------------|
+| NAMESPACE |   NAME    | TARGET PORT |            URL            |
+|-----------|-----------|-------------|---------------------------|
+| default   | nginx-web |          80 | http://192.168.49.2:30080 |
+|-----------|-----------|-------------|---------------------------|
+* Starting tunnel for service nginx-web.
+| default   | nginx-web |             | http://127.0.0.1:60058    |
+* Opening service default/nginx-web in default browser...
